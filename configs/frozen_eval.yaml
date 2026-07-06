@@ -1,0 +1,97 @@
+project:
+  name: "coordination-detector"
+  random_seed: 42
+  # Frozen after dev audit; eval not used for threshold tuning.
+
+data:
+  dev_dir: "Data/Dev"
+  eval_dir: "Data/Eval"
+  posts_file: "posts.jsonl"
+  accounts_file: "accounts.jsonl"
+  embeddings_file: "embeddings.parquet"
+  embedding_dimension: 1024
+
+candidate_generation:
+  semantic_top_k: 50
+  semantic_min_cosine: 0.75
+  max_time_gap_hours: 24
+  min_shared_key_rarity: 2.0
+  max_edges_per_post: 100
+  score_weights:
+    semantic: 0.35
+    rarity: 0.25
+    temporal: 0.20
+    diversity: 0.20
+  rarity_reference: 5.0
+  max_evidence_types: 7
+
+event_detection:
+  min_accounts: 3
+  max_duration_minutes: 360
+  min_evidence_types: 2
+  min_event_link_ratio: 0.5
+  min_edge_score: 0.3
+  crowd_thread_max_posts: 20
+  crowd_thread_semantic_min: 0.6
+
+campaign_detection:
+  min_recurrent_pairs: 2
+  core_overlap_threshold: 0.5
+  min_shared_rare_keys: 2
+  min_campaign_score: 0.0
+
+scoring:
+  score_scale: 100.0
+  weights:
+    semantic: 0.25
+    temporal: 0.20
+    rarity: 0.20
+    recurrence: 0.25
+    consistency: 0.10
+  semantic_min_reference: 0.60
+  semantic_high_reference: 0.92
+  rarity_reference: 5.0
+  tight_burst_minutes: 60
+  max_burst_minutes: 360
+  max_signal_types: 5
+  single_event_no_recurrence_penalty: 18.0
+  no_recurring_membership_penalty: 16.0
+  hashtag_only_penalty: 35.0
+  thread_or_reply_hub_penalty: 25.0
+  artifact_only_weak_semantic_penalty: 25.0
+  weak_semantic_threshold: 0.68
+  large_hub_key_count_threshold: 20
+  single_event_score_cap: 58.0
+  artifact_only_weak_semantic_cap: 35.0
+  hashtag_only_score_cap: 25.0
+  calibrated_score_threshold: 50.0  # Frozen after dev audit; eval not used for threshold tuning.
+  review_score_threshold: 35.0
+  high_confidence_min_accounts: 3
+  high_confidence_max_crowd_penalty: 25.0
+
+null_model:
+  permutations: 20
+  random_seed: 42
+  percentile_threshold: 99.0
+  time_bucket_hours: 6
+  use_timestamp_shift: true
+  use_account_permutation: true
+  calibrated_score_formula: "preliminary_times_null_percentile"
+  approximation_note: "Calibration keeps detected campaign/event membership fixed and recomputes scoring components under timestamp-shift and conditional account-permutation perturbations. It is an efficient Phase-5 approximation, not a full statistical rerun of candidate/event/campaign detection."
+
+reporting:
+  top_k_html: 100
+  sample_posts_per_campaign: 5
+  text_preview_chars: 240
+  max_results_clusters: 100
+
+manual_review:
+  demoted_campaign_ids:
+    - cmp_a57fd78e223a
+    - cmp_20703f24d5da
+  demoted_score_cap: 0.05
+  note: "These campaigns were manually demoted after eval audit using pre-defined crowd-risk criteria; thresholds and scoring weights were not tuned on eval."
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
